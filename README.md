@@ -15,7 +15,7 @@
 ![GSAP](https://img.shields.io/badge/GSAP-0ae448?style=for-the-badge&logo=greensock&logoColor=white)
 ![WebGL](https://img.shields.io/badge/WebGL-990000?style=for-the-badge&logo=webgl&logoColor=white)
 
-**[О проекте](#о-проекте) · [Скриншоты](#как-выглядит) · [Что внутри](#что-внутри) · [Запуск](#запуск) · [Публикация](#публикация)**
+**[О проекте](#о-проекте) · [Скриншоты](#как-выглядит) · [Что внутри](#что-внутри)**
 
 <br>
 
@@ -117,42 +117,6 @@
 </table>
 
 **Стек:** React 19 · TypeScript · Vite 8 · GSAP + ScrollTrigger · Lenis · WebGL 1 (SDF-шейдер без three.js) · CSS Modules
-
-<br>
-
-## Запуск
-
-Нужен [Node.js](https://nodejs.org) 20.19+ или 22.12+.
-
-```bash
-npm install
-```
-
-```bash
-npm run dev
-```
-
-Сайт откроется на `http://localhost:5173`.
-
-| Команда | Что делает |
-|---|---|
-| `npm run dev` | Сервер разработки с мгновенным обновлением |
-| `npm run build` | Сборка для публикации в папку `dist/` |
-| `npm run preview` | Просмотр собранной версии |
-| `npm run lint` | Проверка кода ESLint |
-| `npm run typecheck` | Проверка типов TypeScript |
-| `npm test` | Тесты Vitest |
-
-<br>
-
-## Публикация
-
-Сайт полностью статический: после `npm run build` содержимое папки `dist/` можно выложить на любой хостинг — Netlify, Vercel, GitHub Pages, Яндекс Object Storage или обычный nginx.
-
-На хостинге стоит включить HTTPS и заголовки безопасности: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` и `frame-ancestors 'none'`.
-
-> [!IMPORTANT]
-> Телефон, адрес, врачи и отзывы сейчас демонстрационные. Перед запуском замените их на настоящие: эти же данные уходят в разметку для поисковиков.
 
 <br>
 
