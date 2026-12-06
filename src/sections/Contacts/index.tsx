@@ -3,6 +3,7 @@ import { IconArrowUpRight, IconPhone } from '@tabler/icons-react';
 import { clinic } from '../../content/clinic';
 import { contactsSection } from '../../content/contacts';
 import { Parallax, Reveal, gsap, useMediaFlags } from '../../motion';
+import { isOpenAt } from '../../lib/hours';
 import styles from './index.module.css';
 
 const pinLabel = `${clinic.name.charAt(0).toUpperCase()}${clinic.name.slice(1)} · ${clinic.address.replace(
@@ -11,11 +12,9 @@ const pinLabel = `${clinic.name.charAt(0).toUpperCase()}${clinic.name.slice(1)} 
 )}`;
 
 const [OPEN_H, CLOSE_H] = clinic.openHours;
-const hourFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', hour: 'numeric', hourCycle: 'h23' });
 
 function statusText(now: Date): { open: boolean; text: string } {
-  const h = Number(hourFmt.format(now));
-  const open = h >= OPEN_H && h < CLOSE_H;
+  const open = isOpenAt(now, clinic.openHours);
   const c = contactsSection;
   return open
     ? { open, text: `${c.openNow} · ${c.until} ${CLOSE_H}:00` }

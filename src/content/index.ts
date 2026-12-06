@@ -7,3 +7,4 @@ export * from './calculator';
 export * from './reviews';
 export * from './faq';
 export * from './contacts';
+export * from './seo';

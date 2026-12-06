@@ -45,7 +45,6 @@
   left: calc(var(--x) - var(--size) / 2);
   width: var(--size);
   height: var(--size);
-  will-change: transform;
 }
 
 .wrap[data-off] {

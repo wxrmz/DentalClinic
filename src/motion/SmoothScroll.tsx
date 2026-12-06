@@ -1,107 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap, ScrollTrigger } from './gsap';
 import { getMediaFlags, useMediaFlags } from './useMediaFlags';
+import { nativeScrollTo, resolveTarget, type ScrollTarget, type ScrollToOptions } from './scrollTo';
+import { SmoothScrollContext } from './useSmoothScroll';
 
-export type ScrollTarget = string | number | HTMLElement;
-
-export type ScrollToOptions = {
-  offset?: number;
-  immediate?: boolean;
-  lead?: number;
-};
-
-export type SmoothScrollApi = {
-  scrollTo(target: ScrollTarget, opts?: ScrollToOptions): void;
-};
-
-const HEADER_FALLBACK = 72;
-
-function headerOffset(): number {
-  const h = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
-  return -(h > 0 ? h : HEADER_FALLBACK);
-}
-
-const CONTENT_GAP = 40;
-
-function elementOffset(el: HTMLElement): number {
-  const cs = getComputedStyle(el);
-  const pad = parseFloat(cs.paddingTop) || 0;
-  const gap = parseFloat(cs.getPropertyValue('--anchor-gap'));
-  return headerOffset() + pad - (Number.isFinite(gap) ? gap : CONTENT_GAP);
-}
-
-function resolveElement(target: string | HTMLElement): HTMLElement | null {
-  if (typeof target !== 'string') return target;
-  try {
-    return document.querySelector<HTMLElement>(target);
-  } catch {
-    return null;
-  }
-}
-
-type Resolved = { el: HTMLElement | null; y: number | null };
-
-function resolveTarget(target: ScrollTarget): Resolved | null {
-  if (typeof target === 'number') return { el: null, y: target };
-  if (target === '#' || target === '#top') return { el: null, y: 0 };
-  const el = resolveElement(target);
-  return el ? { el, y: null } : null;
-}
-
-const GLIDE_MIN = 800;
-const GLIDE_MAX = 1300;
-const GLIDE_BASE = 700;
-const GLIDE_PER_PX = 0.1;
-const GLIDE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
-let glides: Animation[] = [];
-
-function glideIn(dist: number, lead: number) {
-  glides.forEach((a) => a.cancel());
-  const from = Math.sign(dist) * Math.min(Math.abs(dist), lead);
-  const duration = Math.min(GLIDE_MAX, Math.max(GLIDE_MIN, GLIDE_BASE + Math.abs(from) * GLIDE_PER_PX));
-  glides = Array.from(document.querySelectorAll<HTMLElement>('[data-glide]')).map((el) => {
-    const k = Number(el.dataset.glide) || 1;
-    return el.animate(
-      [{ transform: `translate3d(0, ${(from * k).toFixed(1)}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-      { duration, easing: GLIDE_EASE },
-    );
-  });
-}
-
-function nativeScrollTo(target: ScrollTarget, opts: ScrollToOptions = {}) {
-  const r = resolveTarget(target);
-  if (!r) return;
-  let top: number;
-  if (r.el) {
-    top = r.el.getBoundingClientRect().top + window.scrollY + (opts.offset ?? elementOffset(r.el));
-  } else {
-    top = (r.y ?? 0) + (opts.offset ?? 0);
-  }
-  top = Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
-  const instant = opts.immediate || getMediaFlags().reducedMotion;
-  if (instant) {
-    window.scrollTo({ top, behavior: 'auto' });
-    return;
-  }
-  const dist = top - window.scrollY;
-  if (opts.lead !== undefined) {
-    window.scrollTo({ top, behavior: 'auto' });
-    if (Math.abs(dist) >= 1) glideIn(dist, opts.lead);
-    return;
-  }
-  window.scrollTo({ top, behavior: 'smooth' });
-}
-
-const SmoothScrollContext = createContext<SmoothScrollApi>({ scrollTo: nativeScrollTo });
-
-export function SmoothScrollProvider({ children }: { children: ReactNode }) {
-  const { reducedMotion } = useMediaFlags();
+function useLenis(enabled: boolean): RefObject<Lenis | null> {
   const lenisRef = useRef<Lenis | null>(null);
-
   useEffect(() => {
-    if (reducedMotion) return;
+    if (!enabled) return;
     const lenis = new Lenis({ autoRaf: false });
     lenisRef.current = lenis;
     lenis.on('scroll', ScrollTrigger.update);
@@ -114,8 +22,11 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [reducedMotion]);
+  }, [enabled]);
+  return lenisRef;
+}
 
+function useIosTopNudge() {
   useEffect(() => {
     if (!CSS.supports('-webkit-touch-callout', 'none')) return;
     let timer = 0;
@@ -133,7 +44,9 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('scroll', onScroll);
     };
   }, []);
+}
 
+function useRefreshWhenLoaded() {
   useEffect(() => {
     let cancelled = false;
     const loaded =
@@ -148,22 +61,9 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+}
 
-  const scrollTo = useCallback((target: ScrollTarget, opts: ScrollToOptions = {}) => {
-    const lenis = lenisRef.current;
-    if (!lenis || getMediaFlags().coarsePointer) {
-      nativeScrollTo(target, opts);
-      return;
-    }
-    const r = resolveTarget(target);
-    if (!r) return;
-    if (r.el) {
-      lenis.scrollTo(r.el, { offset: opts.offset ?? elementOffset(r.el), immediate: opts.immediate });
-    } else {
-      lenis.scrollTo(r.y ?? 0, { offset: opts.offset ?? 0, immediate: opts.immediate });
-    }
-  }, []);
-
+function useAnchorLinks(scrollTo: (target: ScrollTarget) => void) {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -183,12 +83,28 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
   }, [scrollTo]);
-
-  const api = useMemo<SmoothScrollApi>(() => ({ scrollTo }), [scrollTo]);
-  return <SmoothScrollContext.Provider value={api}>{children}</SmoothScrollContext.Provider>;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
-export function useSmoothScroll(): SmoothScrollApi {
-  return useContext(SmoothScrollContext);
+export function SmoothScrollProvider({ children }: { children: ReactNode }) {
+  const { reducedMotion } = useMediaFlags();
+  const lenisRef = useLenis(!reducedMotion);
+  useIosTopNudge();
+  useRefreshWhenLoaded();
+
+  const scrollTo = useCallback(
+    (target: ScrollTarget, opts: ScrollToOptions = {}) => {
+      const lenis = lenisRef.current;
+      if (!lenis || getMediaFlags().coarsePointer) {
+        nativeScrollTo(target, opts);
+        return;
+      }
+      const r = resolveTarget(target, opts.offset);
+      if (r) lenis.scrollTo(r.to, { offset: r.offset, immediate: opts.immediate });
+    },
+    [lenisRef],
+  );
+  useAnchorLinks(scrollTo);
+
+  const api = useMemo(() => ({ scrollTo }), [scrollTo]);
+  return <SmoothScrollContext.Provider value={api}>{children}</SmoothScrollContext.Provider>;
 }

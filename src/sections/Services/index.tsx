@@ -13,6 +13,7 @@ import {
 import { services, servicesSection } from '../../content/services';
 import type { Service, ServiceIcon } from '../../content/types';
 import { Reveal, useMediaFlags } from '../../motion';
+import { priceLabel } from '../../lib/format';
 import styles from './index.module.css';
 
 const ICONS: Record<ServiceIcon, ComponentType<IconProps>> = {
@@ -35,8 +36,7 @@ const TINTS: Record<Service['id'], [string, string]> = {
   surgery: ['#22645C', '#3E9A8D'],
 };
 
-const priceFormat = new Intl.NumberFormat('ru-RU');
-const fromPrice = (n: number) => `от ${priceFormat.format(n)} ₽`;
+const fromPrice = (n: number) => priceLabel({ price: n, from: true });
 
 const ACCORDION = '(max-width: 1023px)';
 const DURATION = 500;

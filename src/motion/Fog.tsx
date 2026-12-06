@@ -30,7 +30,7 @@ const BLOBS: Record<FogPreset, Blob[]> = {
 
 const SCROLL_Y_PERCENT = 30;
 
-export type FogPreset = 'dense' | 'soft';
+type FogPreset = 'dense' | 'soft';
 
 export function Fog({ preset, className }: { preset: FogPreset; className?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);

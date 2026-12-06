@@ -92,6 +92,8 @@ export interface DoctorsSection extends SectionHeading {
   visibleCount: number;
   expandLabel: string;
   collapseLabel: string;
+  experience: string;
+  yearForms: [string, string, string];
 }
 
 export interface Doctor {
@@ -193,4 +195,9 @@ export interface ContactsSection extends SectionHeading {
 
 export interface Footer {
   copyright: string;
+}
+
+export interface Seo {
+  description: string;
+  ogTitle: string;
 }

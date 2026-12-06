@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMediaFlags } from '../motion/useMediaFlags';
 
-export type UniformValue = number | readonly [number, number];
+type UniformValue = number | readonly [number, number];
 export type UniformMap = Record<string, UniformValue>;
 
 type ShaderCanvasProps = {

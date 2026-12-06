@@ -3,7 +3,8 @@ import { IconX } from '@tabler/icons-react';
 import { calculatorText as t } from '../../content/calculator';
 import { pricesSection } from '../../content/prices';
 import { gsap, useMediaFlags } from '../../motion';
-import { formatRub, priceLabel } from './format';
+import { formatRub, priceLabel } from '../../lib/format';
+import { monthlyPayment } from '../../lib/prices';
 import styles from './Estimate.module.css';
 
 export type EstimateLine = {
@@ -48,7 +49,8 @@ export function Estimate({ lines, total, onRemove }: Props) {
   const [months, setMonths] = useState(1);
   const { reducedMotion } = useMediaFlags();
 
-  const monthlyText = months > 1 && total > 0 ? `≈ ${formatRub(total / months)} ${t.perMonth}` : null;
+  const monthly = monthlyPayment(total, months);
+  const monthlyText = monthly === null ? null : `≈ ${formatRub(monthly)} ${t.perMonth}`;
   const [lastMonthly, setLastMonthly] = useState({ months, text: monthlyText ?? '' });
   if (monthlyText && monthlyText !== lastMonthly.text) setLastMonthly({ months, text: monthlyText });
 

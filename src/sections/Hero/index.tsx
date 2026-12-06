@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IconStarFilled } from '@tabler/icons-react';
-import { Counter, Fog, gsap, useMediaFlags, usePointer } from '../../motion';
+import { Counter, emitSignal, Fog, gsap, onSignal, useMediaFlags, usePointer } from '../../motion';
 import { ShaderCanvas, type UniformMap } from '../../gl/ShaderCanvas';
 import toothFrag from '../../gl/shaders/tooth.frag.glsl?raw';
 import { clinic } from '../../content';
-import { emitSignal, onSignal } from '../Preloader/signals';
 import styles from './index.module.css';
 
 const { hero } = clinic;

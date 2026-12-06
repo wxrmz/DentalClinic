@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export type MediaFlags = {
+type MediaFlags = {
   reducedMotion: boolean;
   coarsePointer: boolean;
   isMobile: boolean;

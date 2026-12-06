@@ -1,5 +1,5 @@
-import { calculatorText } from '../../content/calculator';
-import type { PriceItem } from '../../content/types';
+import { calculatorText } from '../content/calculator';
+import type { PriceItem } from '../content/types';
 
 const rub = new Intl.NumberFormat('ru-RU');
 

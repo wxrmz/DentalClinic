@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { IconPlus } from '@tabler/icons-react';
 import { doctors, doctorsSection } from '../../content/doctors';
+import { plural } from '../../lib/format';
 import { gsap, Reveal, ScrollTrigger, useMediaFlags, useSmoothScroll } from '../../motion';
 import { ShapeAvatar } from './ShapeAvatar';
 import styles from './index.module.css';
@@ -355,7 +356,7 @@ export default function Doctors() {
                 <div className={styles.frame}>
                   <ShapeAvatar avatar={d.avatar} label={d.alt} />
                   <span className={styles.chip}>
-                    стаж {d.experienceYears} {pluralYears(d.experienceYears)}
+                    {doctorsSection.experience} {d.experienceYears} {plural(d.experienceYears, doctorsSection.yearForms)}
                   </span>
                 </div>
                 <h3 className={styles.name}>{d.name}</h3>
@@ -410,12 +411,4 @@ export default function Doctors() {
       </div>
     </section>
   );
-}
-
-function pluralYears(n: number): string {
-  const m10 = n % 10;
-  const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return 'год';
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'года';
-  return 'лет';
 }

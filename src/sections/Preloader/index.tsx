@@ -1,11 +1,23 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { gsap, getMediaFlags } from '../../motion';
+import { emitSignal, gsap, getMediaFlags, onSignal } from '../../motion';
 import { clinic } from '../../content';
-import { emitSignal, onSignal } from './signals';
 import styles from './index.module.css';
 
 const MIN_MS = 900;
 const MAX_MS = 4000;
+const SEEN_KEY = 'myata:preloader-seen';
+
+function markSeen(): boolean {
+  try {
+    const seen = sessionStorage.getItem(SEEN_KEY) === '1';
+    sessionStorage.setItem(SEEN_KEY, '1');
+    return seen;
+  } catch {
+    return false;
+  }
+}
+
+const repeatVisit = markSeen();
 
 function removeBootScreen(): void {
   document.getElementById('boot')?.remove();
@@ -115,7 +127,7 @@ export default function Preloader() {
     const minTimer = window.setTimeout(() => {
       minOk = true;
       check();
-    }, MIN_MS);
+    }, repeatVisit ? 0 : MIN_MS);
     const maxTimer = window.setTimeout(finish, MAX_MS);
 
     return () => {

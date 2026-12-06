@@ -6,6 +6,8 @@ export const doctorsSection: DoctorsSection = {
   visibleCount: 8,
   expandLabel: 'Показать ещё 4 врача',
   collapseLabel: 'Свернуть',
+  experience: 'стаж',
+  yearForms: ['год', 'года', 'лет'],
 };
 
 const portrait = (name: string, role: string) => `Иллюстрированный портрет: ${name}, ${role}`;

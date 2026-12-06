@@ -14,7 +14,8 @@ import { priceCategories, pricesSection } from '../../content/prices';
 import type { PriceCategory } from '../../content/types';
 import { gsap, Reveal, ScrollTrigger, useMediaFlags } from '../../motion';
 import { Estimate, type EstimateLine } from './Estimate';
-import { formatRub, plural, priceLabel } from './format';
+import { formatRub, plural, priceLabel } from '../../lib/format';
+import { estimateTotal, normalizeQuery } from '../../lib/prices';
 import styles from './index.module.css';
 
 type Filter = 'all' | PriceCategory['id'];
@@ -32,11 +33,9 @@ const without = <T,>(o: Record<string, T>, key: string) => {
   return next;
 };
 
-const normalize = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim();
-
 function highlight(text: string, q: string): ReactNode {
   if (!q) return text;
-  const i = normalize(text).indexOf(q);
+  const i = normalizeQuery(text).indexOf(q);
   if (i < 0) return text;
   return (
     <>
@@ -71,7 +70,7 @@ export default function Prices() {
     return () => window.removeEventListener('prices:open', onOpen);
   }, []);
 
-  const q = normalize(query);
+  const q = normalizeQuery(query);
   const { reducedMotion } = useMediaFlags();
   const chipsRef = useRef<HTMLDivElement>(null);
   const listWrapRef = useRef<HTMLDivElement>(null);
@@ -88,7 +87,7 @@ export default function Prices() {
 
   const groups = useMemo(() => {
     const match = (e: Entry) =>
-      q ? normalize(e.item.name).includes(q) || normalize(e.cat.title).includes(q) : filter === 'all' || e.cat.id === filter;
+      q ? normalizeQuery(e.item.name).includes(q) || normalizeQuery(e.cat.title).includes(q) : filter === 'all' || e.cat.id === filter;
     return priceCategories
       .map((cat) => ({ cat, entries: ENTRIES.filter((e) => e.cat === cat && match(e)) }))
       .filter((g) => g.entries.length > 0);
@@ -206,7 +205,7 @@ export default function Prices() {
     from: e.item.from ?? false,
     qty: qty[e.key] ?? 0,
   }));
-  const total = lines.reduce((sum, l) => sum + (l.price ?? 0) * l.qty, 0);
+  const total = estimateTotal(lines);
   const count = lines.reduce((sum, l) => sum + l.qty, 0);
 
   const renderPill = (key: string, name: string, n: number, max: number, closingPill: boolean) => (
